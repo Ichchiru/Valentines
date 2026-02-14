@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YESYESYES!!!!!!</title>
+  <style>
+    :root { --bg1:#ffd1dc; --bg2:#fff1f6; --ink:#7a0030; }
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1));
+      position:relative;
+    }
+
+    /* ☀️ Sun */
+    #sun{
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      z-index: 1;
+      background: radial-gradient(circle at 30% 30%,
+        rgba(255,255,255,.95) 0%,
+        rgba(255, 245, 170, .95) 22%,
+        rgba(255, 210, 80, .95) 55%,
+        rgba(255, 170, 40, .95) 100%);
+      box-shadow:
+        0 0 40px rgba(255, 205, 70, .55),
+        0 0 90px rgba(255, 170, 40, .35),
+        0 0 140px rgba(255, 120, 80, .18);
+      filter: blur(.15px);
+      opacity: .95;
+    }
+    /* soft rays */
+    #sun::after{
+      content:"";
+      position:absolute;
+      inset:-35px;
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        rgba(255, 210, 80, .18) 0%,
+        rgba(255, 210, 80, .12) 30%,
+        rgba(255, 210, 80, 0) 70%);
+      transform: rotate(10deg);
+    }
+
+    /* 🌿 green garden/ground */
+    #garden{
+      position:fixed;
+      left:-18vw;
+      right:-18vw;
+      bottom:-18vh;
+      height:62vh;
+      z-index: 0;
+      opacity: .98;
+      transform: rotate(-1.3deg);
+      background:
+        radial-gradient(circle at 25% 100%, rgba(180,255,180,.95) 0%, rgba(120,230,120,.92) 35%, rgba(60,190,90,.92) 60%, rgba(25,140,60,.95) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,.05) 0px,
+          rgba(255,255,255,.05) 3px,
+          rgba(0,0,0,.00) 3px,
+          rgba(0,0,0,.00) 12px
+        );
+      filter: blur(.15px);
+      border-top-left-radius: 80% 30%;
+      border-top-right-radius: 80% 30%;
+    }
+
+    .hearts{
+      position:fixed; inset:0; pointer-events:none; opacity:.35;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,77,141,.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 40% 80%, rgba(255,77,141,.25) 0 2px, transparent 3px),
+        radial-gradient(circle at 75% 30%, rgba(255,77,141,.25) 0 2px, transparent 3px),
+        radial-gradient(circle at 90% 70%, rgba(255,77,141,.2) 0 2px, transparent 3px);
+      filter: blur(.2px);
+      animation: drift 7s ease-in-out infinite alternate;
+      z-index: 2;
+    }
+    @keyframes drift { from { transform: translateY(0);} to { transform: translateY(-18px);} }
+
+    /* 🌸 Flowers overlay */
+    #flowers{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index: 3;
+      overflow:hidden;
+      opacity: .85;
+    }
+    .flower{
+      position:absolute;
+      left: var(--x);
+      top: var(--y);
+      font-size: var(--s);
+      opacity: .75;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.10));
+      animation: floatFlower var(--d) ease-in-out infinite alternate;
+      transform: translate(0,0) rotate(0deg);
+      user-select:none;
+    }
+    @keyframes floatFlower{
+      from { transform: translate(0,0) rotate(0deg); }
+      to   { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+    }
+
+    .centerText{
+      position:fixed; inset:0;
+      display:grid; place-items:center;
+      pointer-events:none;
+      color:var(--ink);
+      text-shadow: 0 12px 30px rgba(0,0,0,.12);
+      font-weight:1000;
+      text-align:center;
+      padding: 24px;
+      z-index: 50;
+    }
+
+    #holdHands{
+      font-size: clamp(42px, 8vw, 110px);
+      opacity:0;
+      transform: translateY(10px) scale(.98);
+    }
+    #holdHands.play{ animation: holdAnim 3s ease forwards; }
+    @keyframes holdAnim{
+      0%   { opacity:0; transform: translateY(12px) scale(.98); }
+      12%  { opacity:1; transform: translateY(0) scale(1); }
+      70%  { opacity:1; transform: translateY(0) scale(1); }
+      100% { opacity:0; transform: translateY(-6px) scale(.98); }
+    }
+
+    #countdown{
+      font-size: clamp(64px, 10vw, 140px);
+      opacity:0;
+      transform: scale(.88);
+      transition: opacity .18s ease, transform .18s ease;
+      letter-spacing: 2px;
+    }
+    #countdown.show{ opacity:1; transform: scale(1); }
+
+    .sprite{
+      position:fixed;
+      left:0; top:0;
+      user-select:none;
+      -webkit-user-drag:none;
+      pointer-events:none;
+      will-change: transform, opacity;
+      z-index: 10;
+      filter: drop-shadow(0 18px 30px rgba(0,0,0,.18));
+      opacity: 0;
+      transform-origin: center center;
+    }
+
+    #you{
+      height: min(72vh, 620px);
+      opacity: 1;
+      z-index: 10;
+    }
+
+    #plane{
+      height: min(44vh, 420px);
+      z-index: 20;
+      opacity: 0;
+      transition: opacity .15s ease;
+    }
+
+    /* explosion */
+    #flash{
+      position:fixed; inset:0;
+      background: white;
+      opacity:0;
+      pointer-events:none;
+      z-index: 90;
+    }
+
+    #blastTint{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:0;
+      z-index: 80;
+      background:
+        radial-gradient(circle at 50% 55%,
+          rgba(255, 200, 60, .95) 0%,
+          rgba(255, 110, 110, .70) 28%,
+          rgba(255, 77, 141, .30) 55%,
+          rgba(255, 77, 141, 0) 75%);
+      mix-blend-mode: screen;
+      transform: scale(1);
+    }
+
+    #boomText{
+      position:fixed; inset:0;
+      display:grid; place-items:center;
+      pointer-events:none;
+      opacity:0;
+      z-index: 95;
+      color: var(--ink);
+      text-shadow: 0 18px 40px rgba(0,0,0,.2);
+      font-weight: 1000;
+      font-size: clamp(70px, 12vw, 170px);
+      transform: scale(.9);
+    }
+
+    #particles{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index: 92;
+    }
+
+    .p{
+      position:absolute;
+      left: var(--sx);
+      top: var(--sy);
+      font-size: var(--fs);
+      opacity: 0;
+      transform: translate(0,0) scale(1);
+      animation: pop 900ms cubic-bezier(.2,.9,.2,1) forwards;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,.15));
+    }
+    @keyframes pop{
+      0%   { opacity: 0; transform: translate(0,0) scale(.7) rotate(0deg); }
+      10%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2) rotate(var(--rot)); }
+    }
+
+    .shake{ animation: shake .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes shake{
+      0%{ transform: translate(0,0) rotate(0); }
+      10%{ transform: translate(-10px, 7px) rotate(-1deg); }
+      20%{ transform: translate(12px, -8px) rotate(1deg); }
+      30%{ transform: translate(-14px, -3px) rotate(-1deg); }
+      40%{ transform: translate(10px, 10px) rotate(1deg); }
+      50%{ transform: translate(-8px, 8px) rotate(-1deg); }
+      60%{ transform: translate(9px, -10px) rotate(1deg); }
+      70%{ transform: translate(-14px, 3px) rotate(-1deg); }
+      80%{ transform: translate(11px, -3px) rotate(1deg); }
+      90%{ transform: translate(-8px, -8px) rotate(-1deg); }
+      100%{ transform: translate(0,0) rotate(0); }
+    }
+
+    /* ⛏️ Death screen */
+    #deathScreen{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.86);
+      display:grid;
+      place-items:center;
+      opacity:0;
+      pointer-events:none;
+      z-index: 200;
+      transition: opacity .35s ease;
+      padding: 22px;
+    }
+    #deathScreen.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .deathBox{
+      width: min(900px, 92vw);
+      text-align:center;
+      color: #f2f2f2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      letter-spacing: .6px;
+    }
+    .deathTitle{
+      font-size: clamp(44px, 7vw, 90px);
+      font-weight: 900;
+      color: #ff5a5a;
+      text-shadow: 0 6px 0 rgba(0,0,0,.35);
+      margin-bottom: 12px;
+    }
+    .deathMsg{
+      font-size: clamp(18px, 2.6vw, 28px);
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0 auto 10px;
+      max-width: 42ch;
+    }
+  </style>
+</head>
+<body>
+  <div id="garden"></div>
+  <div id="sun" aria-hidden="true"></div>
+  <div class="hearts"></div>
+
+  <div id="flowers" aria-hidden="true"></div>
+
+  <img id="you" class="sprite" src="you.png" alt="You">
+  <img id="plane" class="sprite" src="plane.png" alt="Plane">
+
+  <div class="centerText"><div id="holdHands">hold hands</div></div>
+  <div class="centerText"><div id="countdown">3</div></div>
+
+  <div id="blastTint"></div>
+  <div id="flash"></div>
+  <div id="boomText">💥</div>
+  <div id="particles"></div>
+
+  <div id="deathScreen" role="dialog" aria-modal="true" aria-label="You Died Screen">
+    <div class="deathBox">
+      <div class="deathTitle">I DIED.</div>
+      <div class="deathMsg">WHY DIDN’T YOU PULL ME TO SAFETY</div>
+    </div>
+  </div>
+
+  <script>
+    const holdHands = document.getElementById("holdHands");
+    const countdown = document.getElementById("countdown");
+    const you = document.getElementById("you");
+    const plane = document.getElementById("plane");
+    const flash = document.getElementById("flash");
+    const blastTint = document.getElementById("blastTint");
+    const boomText = document.getElementById("boomText");
+    const particles = document.getElementById("particles");
+    const flowers = document.getElementById("flowers");
+    const deathScreen = document.getElementById("deathScreen");
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const clamp = (n,a,b) => Math.max(a, Math.min(b, n));
+    const lerp = (a,b,t) => a + (b-a)*t;
+    const easeInOut = (t) => (t < 0.5) ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+
+    const EDGE_PAD = 18;
+
+    // ✅ Plane base rotation (180 degrees)
+    const PLANE_BASE_ROT = 180;
+
+    // ✅ Hit area on you (tune if needed)
+    const CRASH_X_RATIO = 0.6;
+    const CRASH_Y_RATIO = 0.25;
+
+    // ✅ your scaling
+    const YOU_START_SCALE = 0.88;
+    const YOU_END_SCALE   = 0.70;
+
+    // ✅ lift you upward
+    const YOU_Y_LIFT = 36;
+
+    // ✅ plane hit anchor (accounts for PNG whitespace)
+    const PLANE_HIT_AX = 0.10;
+    const PLANE_HIT_AY = 0.79;
+
+    function setPos(el, x, y, rotDeg = 0, scale = 1) {
+      const extraRot = (el === plane) ? PLANE_BASE_ROT : 0;
+      el.style.transform = `translate(${x}px, ${y}px) rotate(${rotDeg + extraRot}deg) scale(${scale})`;
+    }
+
+    function createFlowers(){
+      flowers.innerHTML = "";
+      const emojis = ["🌸","🌺","🌼","💐","🌷","🪷"];
+      const count = 20;
+
+      for (let i=0; i<count; i++){
+        const f = document.createElement("div");
+        f.className = "flower";
+        f.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const s = 18 + Math.random() * 26;
+
+        const dx = (-18 + Math.random()*36) + "px";
+        const dy = (-14 + Math.random()*28) + "px";
+        const r  = (-25 + Math.random()*50) + "deg";
+        const d  = (3.8 + Math.random()*4.2) + "s";
+
+        f.style.setProperty("--x", x + "vw");
+        f.style.setProperty("--y", y + "vh");
+        f.style.setProperty("--s", s + "px");
+        f.style.setProperty("--dx", dx);
+        f.style.setProperty("--dy", dy);
+        f.style.setProperty("--r", r);
+        f.style.setProperty("--d", d);
+
+        flowers.appendChild(f);
+      }
+    }
+
+    function spawnParticles(cx, cy){
+      const emojis = ["💥","✨","💖","💫","💢","💘","🌸","🌺","🌼","💐"];
+      const count = 56;
+
+      for (let i=0; i<count; i++){
+        const s = document.createElement("span");
+        s.className = "p";
+        s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+
+        const ang = Math.random() * Math.PI * 2;
+        const mag = 150 + Math.random()*460;
+        const dx = Math.cos(ang) * mag;
+        const dy = Math.sin(ang) * mag;
+
+        const fs = 18 + Math.random()*26;
+        const rot = (-160 + Math.random()*320) + "deg";
+
+        s.style.setProperty("--sx", cx + "px");
+        s.style.setProperty("--sy", cy + "px");
+        s.style.setProperty("--dx", dx + "px");
+        s.style.setProperty("--dy", dy + "px");
+        s.style.setProperty("--fs", fs + "px");
+        s.style.setProperty("--rot", rot);
+
+        particles.appendChild(s);
+        setTimeout(() => s.remove(), 950);
+      }
+    }
+
+    async function animateMoveWithScale(el, from, to, ms, sFrom, sTo, rotFrom=0, rotTo=0){
+      const t0 = performance.now();
+      return new Promise(resolve => {
+        function frame(now){
+          const p = clamp((now - t0) / ms, 0, 1);
+          const e = easeInOut(p);
+          const x = lerp(from.x, to.x, e);
+          const y = lerp(from.y, to.y, e);
+          const r = lerp(rotFrom, rotTo, e);
+          const s = lerp(sFrom, sTo, e);
+          setPos(el, x, y, r, s);
+          if (p < 1) requestAnimationFrame(frame);
+          else resolve({ x, y, s });
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function showDeathScreen(){
+      deathScreen.classList.add("show");
+    }
+
+    async function runScene(){
+      createFlowers();
+
+      await Promise.all([
+        you.decode?.().catch(()=>{}) ?? Promise.resolve(),
+        plane.decode?.().catch(()=>{}) ?? Promise.resolve()
+      ]);
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // measure you at scale=1
+      setPos(you, 0, 0, 0, 1);
+      const youRect = you.getBoundingClientRect();
+      const youW = youRect.width;
+      const youH = youRect.height;
+
+      const startYou = {
+        x: EDGE_PAD,
+        y: (vh - (youH * YOU_START_SCALE) - EDGE_PAD) - YOU_Y_LIFT
+      };
+      setPos(you, startYou.x, startYou.y, 0, YOU_START_SCALE);
+
+      holdHands.classList.remove("play");
+      void holdHands.offsetWidth;
+      holdHands.classList.add("play");
+      await sleep(3000);
+
+      countdown.classList.add("show");
+      for (const n of [3,2,1]){
+        countdown.textContent = n;
+        await sleep(1000);
+      }
+      countdown.classList.remove("show");
+      await sleep(150);
+
+      const endYou = {
+        x: (vw - youW * YOU_END_SCALE) / 2,
+        y: ((vh - youH * YOU_END_SCALE) / 2) - YOU_Y_LIFT
+      };
+
+      const final = await animateMoveWithScale(
+        you, startYou, endYou, 5000,
+        YOU_START_SCALE, YOU_END_SCALE,
+        0, 0
+      );
+
+      const finalW = youW * final.s;
+      const finalH = youH * final.s;
+
+      const crashCx = final.x + finalW * CRASH_X_RATIO;
+      const crashCy = final.y + finalH * CRASH_Y_RATIO;
+
+      plane.style.opacity = "1";
+
+      setPos(plane, 0, 0, 0, 1);
+      const planeRect = plane.getBoundingClientRect();
+      const planeW = planeRect.width;
+      const planeH = planeRect.height;
+
+      const startPlane = { x: vw + planeW * 0.45, y: -planeH * 0.55 };
+
+      const endPlane = {
+        x: crashCx - planeW * PLANE_HIT_AX,
+        y: crashCy - planeH * PLANE_HIT_AY
+      };
+
+      const t0 = performance.now();
+      await new Promise(resolve => {
+        function frame(now){
+          const p = clamp((now - t0) / 2000, 0, 1);
+          const e = easeInOut(p);
+          const x = lerp(startPlane.x, endPlane.x, e);
+          const y = lerp(startPlane.y, endPlane.y, e);
+          const r = lerp(-18, 22, e);
+          setPos(plane, x, y, r, 1);
+          if (p < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+
+      document.body.classList.add("shake");
+
+      flash.style.transition = "opacity 120ms ease";
+      blastTint.style.transition = "opacity 240ms ease, transform 240ms ease";
+      boomText.style.transition = "opacity 180ms ease, transform 180ms ease";
+
+      flash.style.opacity = "1";
+      blastTint.style.opacity = "1";
+      blastTint.style.transform = "scale(1.06)";
+      boomText.style.opacity = "1";
+      boomText.style.transform = "scale(1)";
+
+      spawnParticles(crashCx, crashCy);
+
+      you.style.opacity = "0";
+      plane.style.opacity = "0";
+
+      await sleep(140);
+      flash.style.opacity = "0";
+
+      await sleep(650);
+      boomText.style.opacity = "0";
+      blastTint.style.opacity = "0";
+      document.body.classList.remove("shake");
+
+      await sleep(250);
+      showDeathScreen();
+    }
+
+    window.addEventListener("load", runScene);
+    window.addEventListener("resize", () => location.reload());
+  </script>
+</body>
+</html>

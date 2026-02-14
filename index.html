@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Be My Valentine?</title>
+
+  <style>
+    :root { --pink:#ff4d8d; --hot:#ff2e72; --bg1:#ffd1dc; --bg2:#fff1f6; }
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1));
+      display:grid;
+      place-items:center;
+    }
+
+    .hearts{
+      position:fixed; inset:0; pointer-events:none; opacity:.35;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,77,141,.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 40% 80%, rgba(255,77,141,.25) 0 2px, transparent 3px),
+        radial-gradient(circle at 75% 30%, rgba(255,77,141,.25) 0 2px, transparent 3px),
+        radial-gradient(circle at 90% 70%, rgba(255,77,141,.2) 0 2px, transparent 3px);
+      filter: blur(.2px);
+      animation: drift 8s ease-in-out infinite alternate;
+      transition: opacity 1.4s ease;
+    }
+    @keyframes drift { from { transform: translateY(0);} to { transform: translateY(-18px);} }
+
+    .main{ transition: opacity 1.4s ease; }
+
+    .card{
+      width:min(720px, 92vw);
+      padding:28px 22px;
+      border-radius:24px;
+      background: rgba(255,255,255,.65);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.12);
+      text-align:center;
+      position:relative;
+    }
+
+    h1{
+      margin: 0 0 22px;
+      font-size: clamp(28px, 4vw, 44px);
+      color:#7a0030;
+      letter-spacing:.2px;
+    }
+
+    .btnRow{
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:0;
+      padding:14px 18px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow: 0 10px 26px rgba(0,0,0,.14);
+      transition: filter .2s ease, opacity 1.4s ease, transform .15s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+
+    /* Avoid transform hover on NO (it fights NO's run transform) */
+    button:not(#no):hover{ transform: translateY(-2px); filter: brightness(1.02); }
+    button:not(#no):active{ transform: translateY(1px) scale(.99); }
+
+    #yes{ background: linear-gradient(135deg, var(--hot), var(--pink)); color:white; }
+    #yesyes{ background: linear-gradient(135deg, #ff8fb1, #ff4d8d); color:white; }
+
+    /* === NO === */
+    #no{
+      background:#fff;
+      color:#7a0030;
+      border: 2px solid rgba(122,0,48,.15);
+      position:relative; /* starts in row, becomes fixed after first click */
+      z-index: 3;
+
+      /* run vector set by JS */
+      --runX: -120px;
+      --runY: 0px;
+    }
+
+    #no::before, #no::after{
+      content:"";
+      position:absolute;
+      bottom:-10px;
+      width:10px; height:16px;
+      border-radius: 0 0 10px 10px;
+      background: rgba(122,0,48,.65);
+      opacity:0;
+      transform-origin: top center;
+    }
+    #no::before{ left: 14px; }
+    #no::after{ right: 14px; }
+
+    #no.running{
+      animation:
+        runAway 1.2s linear,
+        noFade 1.2s linear;
+    }
+
+    #no.running::before, #no.running::after{
+      opacity:1;
+      animation: legMove .12s infinite alternate;
+    }
+
+    @keyframes noFade{
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    @keyframes runAway{
+      from { transform: translate(0,0); }
+      to   { transform: translate(var(--runX), var(--runY)); }
+    }
+
+    @keyframes legMove{
+      from { transform: rotate(18deg); }
+      to   { transform: rotate(-18deg); }
+    }
+
+    /* YES: fade everything */
+    body.fadeAll .main,
+    body.fadeAll .hearts,
+    body.fadeAll #no{
+      opacity:0;
+      pointer-events:none;
+    }
+
+    #teaseOverlay{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      pointer-events:none;
+      opacity:0;
+      transform: scale(.92);
+      transition: opacity .65s ease, transform .65s ease;
+      z-index:999;
+      padding:22px;
+      text-align:center;
+      color:#7a0030;
+      font-weight:1000;
+      font-size: clamp(48px, 8vw, 110px);
+      letter-spacing:.4px;
+      text-shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+    #teaseOverlay.show{
+      opacity:1;
+      transform: scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .hearts{ animation:none; }
+      #no.running{ animation:none; }
+      #no.running::before, #no.running::after{ animation:none; }
+      .main, .hearts{ transition:none; }
+      #teaseOverlay{ transition:none; transform:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts"></div>
+
+  <div class="main">
+    <div class="card">
+      <h1>Would you be my Valentine? 💘</h1>
+
+      <div class="btnRow" id="btnRow">
+        <button id="yes">YES</button>
+        <button id="yesyes">YESYESYES!!!!!!</button>
+        <button id="no" aria-label="No">NO</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teaseOverlay">where’s the enthusiasm?? 😤</div>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const yesyesBtn = document.getElementById("yesyes");
+    const teaseOverlay = document.getElementById("teaseOverlay");
+
+    let chaseMode = false;     // hover only after first click
+    let noIsFixed = false;
+    let noBusy = false;
+
+    const PAD = 80;            // edge buffer (bigger = farther from edges)
+    const RUN_MS = 1200;       // MUST match CSS (1.2s)
+    const COOLDOWN_MS = 350;   // small pause after teleport (extra safety)
+    const MIN_DIST_FROM_LAST = 260; // don't teleport near where it just was
+
+    let ignoreHoverUntil = 0;
+
+    // This is the real “no double teleport” fix:
+    // After teleport we DISARM hover until the mouse LEAVES the button once.
+    let hoverArmed = true;
+
+    function fixNoInPlace(){
+      if (noIsFixed) return;
+      const rect = noBtn.getBoundingClientRect();
+      noBtn.style.position = "fixed";
+      noBtn.style.left = `${rect.left}px`;
+      noBtn.style.top  = `${rect.top}px`;
+      noBtn.style.margin = "0";
+      noBtn.style.transform = "translate(0,0)";
+      noBtn.style.zIndex = "10";
+      noIsFixed = true;
+      ensureInBounds();
+    }
+
+    // Clamp using real screen rects
+    function ensureInBounds(){
+      if (!noIsFixed) return;
+
+      const r = noBtn.getBoundingClientRect();
+      let dx = 0, dy = 0;
+
+      if (r.left < PAD) dx = PAD - r.left;
+      else if (r.right > window.innerWidth - PAD) dx = (window.innerWidth - PAD) - r.right;
+
+      if (r.top < PAD) dy = PAD - r.top;
+      else if (r.bottom > window.innerHeight - PAD) dy = (window.innerHeight - PAD) - r.bottom;
+
+      if (dx || dy){
+        const curLeft = parseFloat(noBtn.style.left) || r.left;
+        const curTop  = parseFloat(noBtn.style.top)  || r.top;
+        noBtn.style.left = `${curLeft + dx}px`;
+        noBtn.style.top  = `${curTop + dy}px`;
+      }
+    }
+
+    // Teleport anywhere (including upper half),
+    // but not near edges (PAD) and not near the last spot (MIN_DIST_FROM_LAST).
+    function teleport(){
+      fixNoInPlace();
+      noBtn.style.transform = "translate(0,0)";
+
+      // Where it "just came from" (center)
+      const r0 = noBtn.getBoundingClientRect();
+      const oldCx = r0.left + r0.width / 2;
+      const oldCy = r0.top  + r0.height / 2;
+
+      const minX = PAD;
+      const minY = PAD; // ✅ allows upper half
+      const maxX = window.innerWidth  - r0.width  - PAD;
+      const maxY = window.innerHeight - r0.height - PAD;
+
+      const safeMaxX = Math.max(minX, maxX);
+      const safeMaxY = Math.max(minY, maxY);
+
+      let best = { x: minX, y: minY, d: -1 };
+
+      // try many random spots; accept first that is far enough
+      for (let i = 0; i < 60; i++) {
+        const tx = (safeMaxX === minX) ? minX : (minX + Math.random() * (safeMaxX - minX));
+        const ty = (safeMaxY === minY) ? minY : (minY + Math.random() * (safeMaxY - minY));
+
+        const cx = tx + r0.width / 2;
+        const cy = ty + r0.height / 2;
+
+        const distFromOld = Math.hypot(cx - oldCx, cy - oldCy);
+
+        // keep the farthest option as backup
+        if (distFromOld > best.d) best = { x: tx, y: ty, d: distFromOld };
+
+        if (distFromOld >= MIN_DIST_FROM_LAST) {
+          best = { x: tx, y: ty, d: distFromOld };
+          break;
+        }
+      }
+
+      noBtn.style.left = `${best.x}px`;
+      noBtn.style.top  = `${best.y}px`;
+
+      // clamps
+      ensureInBounds();
+      requestAnimationFrame(ensureInBounds);
+
+      // Disarm hover until the cursor leaves once (kills double-teleport loop)
+      hoverArmed = false;
+      ignoreHoverUntil = Date.now() + COOLDOWN_MS;
+    }
+
+    // Safe run vector that cannot leave the screen during the run
+    function setSafeRunVector(){
+      ensureInBounds();
+      const r = noBtn.getBoundingClientRect();
+
+      const leftRoom  = r.left - PAD;
+      const rightRoom = (window.innerWidth - PAD) - r.right;
+
+      let dir = (rightRoom > leftRoom) ? 1 : -1;
+      if (leftRoom < 8) dir = 1;
+      if (rightRoom < 8) dir = -1;
+
+      const maxDist = 260; // your distance
+      const room = dir === 1 ? rightRoom : leftRoom;
+      const dist = Math.max(0, Math.min(maxDist, room));
+
+      noBtn.style.setProperty("--runX", `${dir * dist}px`);
+      noBtn.style.setProperty("--runY", `0px`);
+    }
+
+    function runAndTeleport(){
+      if (noBusy) return;
+      noBusy = true;
+
+      fixNoInPlace();
+      ensureInBounds();
+      setSafeRunVector();
+
+      // restart animation reliably
+      noBtn.classList.remove("running");
+      void noBtn.offsetWidth;
+      noBtn.classList.add("running");
+
+      setTimeout(() => {
+        noBtn.classList.remove("running");
+        teleport();
+
+        // snap back to visible after teleport (since it faded to 0)
+        noBtn.style.opacity = "1";
+
+        noBusy = false;
+      }, RUN_MS);
+    }
+
+    // Click NO: activates chase mode + runs immediately
+    noBtn.addEventListener("click", () => {
+      chaseMode = true;
+      hoverArmed = true; // allow hover after user has interacted
+      runAndTeleport();
+    });
+
+    // Hover only AFTER chase mode is activated + not during cooldown + armed
+    noBtn.addEventListener("mouseenter", () => {
+      if (!chaseMode) return;
+      if (Date.now() < ignoreHoverUntil) return;
+      if (!hoverArmed) return;
+      runAndTeleport();
+    });
+
+    // Rearm hover only after the cursor actually leaves the button once
+    noBtn.addEventListener("mouseleave", () => {
+      if (!chaseMode) return;
+      hoverArmed = true;
+    });
+
+    // YES: fade everything, then after 2s show BIG BOLD tease
+    yesBtn.addEventListener("click", () => {
+      document.body.classList.add("fadeAll");
+      setTimeout(() => teaseOverlay.classList.add("show"), 2000);
+    });
+
+    // YESYESYES!!!!!! -> next page
+    yesyesBtn.addEventListener("click", () => {
+      window.location.href = "yes.html";
+    });
+
+    // Keep NO in frame on resize/orientation change
+    window.addEventListener("resize", () => {
+      if (!noIsFixed) return;
+      ensureInBounds();
+      requestAnimationFrame(ensureInBounds);
+    });
+  </script>
+</body>
+</html>
